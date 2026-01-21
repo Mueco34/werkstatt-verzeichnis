@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mein Bereich – Status{% endblock %}
+{% block body %}
+    {% include 'area/_nav.html.twig' %}
+
+    <h1>Status aktualisieren</h1>
+
+    {{ form_start(form) }}
+    <div class="mb-3 flex flex-col gap-2">
+        <label style="color:#28a745;">{{ form_widget(form.status.green) }} Grün (frei)</label>
+        <label style="color:#343a40;">{{ form_widget(form.status.black) }} Schwarz (0–3 Tage)</label>
+        <label style="color:#ffc107;">{{ form_widget(form.status.yellow) }} Gelb (3–7 Tage)</label>
+        <label style="color:#dc3545;">{{ form_widget(form.status.red) }} Rot (> 2 Wochen)</label>
+    </div>
+    <button class="btn">Speichern</button>
+    {{ form_end(form) }}
+
+    <style>
+        .btn{padding:6px 10px;border:1px solid #666;border-radius:6px;background:#222;color:#eee}
+        .badge.b-green{background:#28a745;color:#fff;}
+        .badge.b-black{background:#343a40;color:#fff;}
+        .badge.b-yellow{background:#ffc107;color:#000;}
+        .badge.b-red{background:#dc3545;color:#fff;}
+    </style>
+{% endblock %}

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="de">
+<body style="font-family:system-ui,Segoe UI,Roboto,Arial;">
+<h2>Bitte bestätige deine E-Mail</h2>
+<p>Hallo {{ user.email }},</p>
+<p>klicke auf den folgenden Link, um dein Konto freizuschalten:</p>
+<p><a href="{{ verify_url }}">{{ verify_url }}</a></p>
+{% if expires_at is defined %}
+    <p><small>Der Link ist gültig bis {{ expires_at|date('d.m.Y H:i') }}.</small></p>
+{% endif %}
+<p>Viele Grüße<br>Werkstatt-VZ</p>
+</body>
+</html>

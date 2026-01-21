@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ item.id ? 'Werkstatt bearbeiten' : 'Neue Werkstatt' }} – Admin{% endblock %}
+
+{% block body %}
+    <div class="flex" style="margin-bottom:14px">
+        <h1 style="margin:0">{{ item.id ? 'Werkstatt bearbeiten' : 'Neue Werkstatt' }}</h1>
+        <a class="btn secondary right" href="{{ path('admin_workshops_index') }}">← Zurück</a>
+    </div>
+
+    <div class="card">
+        {{ form_start(form) }}
+
+        {{ form_row(form.name) }}
+        {{ form_row(form.street) }}
+
+        <div style="display:grid;grid-template-columns:120px 1fr;gap:10px">
+            {{ form_row(form.zip) }}
+            {{ form_row(form.city) }}
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            {{ form_row(form.lat) }}
+            {{ form_row(form.lng) }}
+        </div>
+
+        {{ form_row(form.status) }}
+        {{ form_row(form.openingHours) }}
+        {{ form_row(form.hasNightDropoff) }}
+        {{ form_row(form.nightDropoffLocation) }}
+        {{ form_row(form.afterHoursParkingHint) }}
+        {{ form_row(form.contactEmail) }}
+        {{ form_row(form.contactPhoneInternal) }}
+
+        <div style="margin:8px 0">
+            {{ form_label(form.services) }}<br>
+            {{ form_widget(form.services) }}
+        </div>
+
+        {{ form_row(form.isPublished) }}
+
+        <div class="flex mt-2">
+            <button class="btn">Speichern</button>
+            <a class="btn secondary" href="{{ path('admin_workshops_index') }}">Abbrechen</a>
+        </div>
+
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

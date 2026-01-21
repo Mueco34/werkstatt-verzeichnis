@@ -1,0 +1,133 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mehrere Werkstätten kontaktieren | Werkstatt-VZ{% endblock %}
+
+{% block body %}
+    <style>
+        :root { color-scheme: dark; }
+        body { background:#0f1115; color:#E6E7EB; }
+        .wrap { max-width:1100px; margin:0 auto; padding:16px; }
+        .card { background:#151821; border:1px solid #202636; border-radius:12px; padding:14px; }
+        .row { display:grid; grid-template-columns: 1fr; gap:16px; }
+        .input, select, textarea { width:100%; background:#0f1320; color:#E6E7EB; border:1px solid #2b3245; border-radius:10px; padding:10px 12px; outline:none; }
+        .btn { background:#2563eb; color:#fff; border:none; border-radius:10px; padding:10px 14px; cursor:pointer; }
+        .list { display:flex; flex-direction:column; gap:10px; }
+        .item { background:#0f1320; border:1px solid #2b3245; border-radius:10px; padding:10px; }
+        .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; color:#fff; }
+        .b-green { background:#22c55e; } .b-yellow{ background:#f59e0b; } .b-red{ background:#ef4444; } .b-black{ background:#111827; }
+    </style>
+
+    <div class="wrap">
+        <h1>Mehrere Werkstätten kontaktieren</h1>
+
+        {% for type, msgs in app.flashes %}
+            {% for m in msgs %}
+                <div style="margin:8px 0;padding:10px;border-radius:8px;
+                    background: {{ type == 'success' ? '#093' : (type == 'warning' ? '#664d00' : (type == 'danger' ? '#5a1111' : '#333')) }};
+                    color:#fff;">
+                    {{ m }}
+                </div>
+            {% endfor %}
+        {% endfor %}
+
+        <div class="row">
+            <div class="card">
+                {{ form_start(form, { attr: { enctype: 'multipart/form-data' } }) }}
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px">
+                    <div>
+                        {{ form_label(form.q) }}
+                        {{ form_widget(form.q, {attr:{class:'input'}}) }}
+                        {{ form_errors(form.q) }}
+                    </div>
+                    <div>
+                        {{ form_label(form.radius) }}
+                        {{ form_widget(form.radius, {attr:{class:'input'}}) }}
+                        {{ form_errors(form.radius) }}
+                    </div>
+                </div>
+
+                <div style="margin-top:10px">
+                    {{ form_label(form.status) }}
+                    <div style="display:flex; gap:10px; flex-wrap:wrap">
+                        {{ form_widget(form.status) }}
+                    </div>
+                    {{ form_errors(form.status) }}
+                </div>
+
+                <hr style="border:none;border-top:1px solid #202636; margin:12px 0">
+
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px">
+                    <div>
+                        {{ form_label(form.name) }}
+                        {{ form_widget(form.name, {attr:{class:'input'}}) }}
+                        {{ form_errors(form.name) }}
+                    </div>
+                    <div>
+                        {{ form_label(form.email) }}
+                        {{ form_widget(form.email, {attr:{class:'input'}}) }}
+                        {{ form_errors(form.email) }}
+                    </div>
+                </div>
+
+                <div style="margin-top:10px">
+                    {{ form_label(form.message) }}
+                    {{ form_widget(form.message, {attr:{class:'input'}}) }}
+                    {{ form_errors(form.message) }}
+                </div>
+
+                <div style="margin-top:10px">
+                    {{ form_label(form.attachments) }}
+                    {{ form_widget(form.attachments, {attr:{class:'input'}}) }}
+                    <small style="color:#9aa4b2">Mehrere Dateien wählbar.</small>
+                    {{ form_errors(form.attachments) }}
+                </div>
+
+                <div style="margin-top:10px">
+                    <label>
+                        {{ form_widget(form.send_all) }}
+                        {{ form_label(form.send_all) }}
+                    </label>
+                    {{ form_errors(form.send_all) }}
+                </div>
+
+                <div style="display:flex; gap:8px; margin-top:12px">
+                    <button class="btn" type="submit" name="search_only" value="1">🔎 Suchen</button>
+                    <button class="btn" type="submit" name="send_now" value="1">✉️ Suchen & Senden</button>
+                </div>
+                {{ form_end(form) }}
+            </div>
+
+            {% if results is defined %}
+                <div class="card">
+                    <h3 style="margin-top:0">Treffer im Radius</h3>
+                    {% if results is empty %}
+                        <div class="item">Keine Treffer.</div>
+                    {% else %}
+                        <div class="list">
+                            {% for r in results %}
+                                {% set w = r.entity %}
+                                {% set s = w.status|lower %}
+                                {% set badge = s == 'green' ? 'b-green' : (s == 'yellow' ? 'b-yellow' : (s == 'red' ? 'b-red' : 'b-black')) %}
+                                <div class="item">
+                                    <div style="display:flex; justify-content:space-between; gap:8px; align-items:center">
+                                        <div>
+                                            <div style="font-weight:600">{{ w.name }}</div>
+                                            <div style="color:#9aa4b2">{{ w.zip }} {{ w.city }}{% if w.street %} – {{ w.street }}{% endif %}</div>
+                                            <div style="margin-top:4px">
+                                                <span class="badge {{ badge }}">{{ w.status }}</span>
+                                                <span style="margin-left:8px;color:#9aa4b2">~ {{ r.distance_km }} km</span>
+                                            </div>
+                                        </div>
+                                        <div style="white-space:nowrap">
+                                            <a class="btn" href="/w/{{ w.id }}">Details</a>
+                                            <a class="btn" href="/contact/start/{{ w.id }}">Einzeln anfragen</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

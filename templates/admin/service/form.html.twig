@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ item and item.id ? 'Service bearbeiten' : 'Neuer Service' }} – Admin{% endblock %}
+
+{% block body %}
+    <div class="flex" style="margin-bottom:14px">
+        <h1 style="margin:0">{{ item and item.id ? 'Service bearbeiten' : 'Neuer Service' }}</h1>
+        <a class="btn secondary right" href="{{ path('admin_services_index') }}">← Zurück</a>
+    </div>
+
+    <div class="card" style="max-width:520px">
+        {{ form_start(form) }}
+        {{ form_row(form.name, {'attr': {'class':'input'}}) }}
+        <div class="flex mt-2">
+            <button class="btn">💾 Speichern</button>
+            <a class="btn secondary" href="{{ path('admin_services_index') }}">Abbrechen</a>
+        </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

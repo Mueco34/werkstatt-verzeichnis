@@ -1,0 +1,9 @@
+{% extends 'base.html.twig' %}
+{% block title %}E-Mail versendet{% endblock %}
+{% block body %}
+    <main style="max-width:640px;margin:60px auto;">
+        <h1>Fast geschafft!</h1>
+        <p>Wir haben eine E-Mail an <strong>{{ email }}</strong> gesendet. Öffne sie und klicke auf den Bestätigungslink.</p>
+        <p>Tipp: Im Dev-Setup findest du die Mail in <a href="http://localhost:8025" target="_blank">MailHog</a>.</p>
+    </main>
+{% endblock %}

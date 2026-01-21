@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mein Bereich – Werkstatt-VZ{% endblock %}
+{% block body %}
+    <h1>Mein Bereich</h1>
+
+    <div class="grid grid-2">
+        <section class="card">
+            <h3 style="margin-top:0">Schnell: Kapazitätsstatus</h3>
+            <p>Aktuell:
+                {% set b = {
+                    'green':'b-green',
+                    'yellow':'b-yellow',
+                    'red':'b-red',
+                    'black':'b-black'
+                }[workshop.status]|default('b-black') %}
+                <span class="badge {{ b }}">
+                    {% if workshop.status == 'green' %}Grün (frei){% endif %}
+                    {% if workshop.status == 'black' %}Schwarz (0–3 Tage){% endif %}
+                    {% if workshop.status == 'yellow' %}Gelb (3–7 Tage){% endif %}
+                    {% if workshop.status == 'red' %}Rot (> 2 Wochen){% endif %}
+                </span>
+            </p>
+
+            <form action="{{ path('account_status_update') }}" method="post" class="flex flex-col gap-2">
+                <input type="hidden" name="_token" value="{{ csrf_token('status' ~ workshop.id) }}">
+                <label style="color:#28a745;">
+                    <input type="radio" name="status" value="green" {{ workshop.status=='green' ? 'checked' }}> Grün (frei)
+                </label>
+                <label style="color:#343a40;">
+                    <input type="radio" name="status" value="black" {{ workshop.status=='black' ? 'checked' }}> Schwarz (0–3 Tage)
+                </label>
+                <label style="color:#ffc107;">
+                    <input type="radio" name="status" value="yellow" {{ workshop.status=='yellow' ? 'checked' }}> Gelb (3–7 Tage)
+                </label>
+                <label style="color:#dc3545;">
+                    <input type="radio" name="status" value="red" {{ workshop.status=='red' ? 'checked' }}> Rot (> 2 Wochen)
+                </label>
+                <button class="btn small">Speichern</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h3 style="margin-top:0">Profil</h3>
+            <div><strong>{{ workshop.name }}</strong></div>
+            <div>{{ workshop.zip }} {{ workshop.city }}{% if workshop.street %}, {{ workshop.street }}{% endif %}</div>
+            <div class="mt-1 flex">
+                <a class="btn" href="{{ path('account_profile') }}">Profil bearbeiten</a>
+                <a class="btn secondary" href="{{ path('account_change_password') }}">Passwort ändern</a>
+            </div>
+        </section>
+    </div>
+{% endblock %}

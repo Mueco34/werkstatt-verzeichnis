@@ -2,11 +2,27 @@
 framework:
     secret: '%env(APP_SECRET)%'
 
-    # Note that the session will be started ONLY if you read or write from it.
     session: true
+    form: true
+    csrf_protection: true
 
-    #esi: true
-    #fragments: true
+    rate_limiter:
+        contact_public:
+            policy: fixed_window
+            limit: 5
+            interval: '1 minute'
+
+        contact_bulk:
+            policy: fixed_window
+            limit: 2
+            interval: '1 minute'
+
+        anonymous_api:
+            policy: token_bucket
+            limit: 60
+            rate:
+                interval: '1 minute'
+                amount: 60
 
 when@test:
     framework:

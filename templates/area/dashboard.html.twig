@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mein Bereich – Übersicht{% endblock %}
+
+{% block body %}
+    {% include 'area/_nav.html.twig' %}
+
+    <h1>Mein Bereich – Übersicht</h1>
+
+    <p><strong>{{ w.name }}</strong><br>
+        {{ w.zip }} {{ w.city }}{% if w.street %}, {{ w.street }}{% endif %}</p>
+
+    <p>Status:
+        {% set color = {'green':'#2ecc71','yellow':'#f1c40f','red':'#e74c3c','black':'#34495e'}[w.status|lower] ?? '#3498db' %}
+        <span style="display:inline-block;padding:2px 8px;border-radius:12px;background:{{ color }};color:#fff">
+      {{ w.status }}
+    </span>
+    </p>
+
+    <p>
+        <a href="{{ path('area_profile') }}" class="btn">Profil bearbeiten</a>
+        <a href="{{ path('area_status') }}" class="btn" style="margin-left:8px">Status ändern</a>
+    </p>
+
+    <style>.btn{display:inline-block;padding:6px 10px;border:1px solid #666;border-radius:6px;text-decoration:none}</style>
+{% endblock %}

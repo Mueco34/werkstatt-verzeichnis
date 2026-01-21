@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+{% block title %}Zu viele Anfragen – {{ w.name }}{% endblock %}
+{% block body %}
+    <h1>Zu viele Anfragen</h1>
+    <p>Du hast in kurzer Zeit zu viele Anfragen gesendet. Bitte versuche es später erneut.</p>
+
+    {% if retryAfter is defined and retryAfter %}
+        <p style="color:#666">
+            Nächster Versuch möglich ab:
+            <strong>{{ retryAfter|date('d.m.Y H:i:s') }}</strong>
+        </p>
+    {% endif %}
+
+    <p style="margin-top:12px">
+        <a href="{{ path('public_contact_start', {id: w.id}) }}">Zurück zum Kontaktformular</a> ·
+        <a href="{{ path('public_map') }}">Karte öffnen</a>
+    </p>
+{% endblock %}

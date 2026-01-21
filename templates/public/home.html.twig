@@ -1,0 +1,192 @@
+{% extends 'base.html.twig' %}
+{% block title %}Werkstatt-Finder – Werkstatt-VZ{% endblock %}
+
+{% block page_tools %}
+    {# optional: rechts oben z. B. Link zur Karte #}
+{% endblock %}
+
+{% block body %}
+    <style>
+        .wrap{max-width:1200px;margin:0 auto}
+        .grid{display:grid;grid-template-columns:360px 1fr;gap:16px}
+        @media (max-width: 980px){ .grid{ grid-template-columns:1fr } }
+
+        .panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+        .input, select{width:100%}
+        .list{display:flex;flex-direction:column;gap:10px;max-height:70vh;overflow:auto;padding-right:6px} /* padding fix gegen Überlappung */
+        .item{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:10px}
+        .item:hover{border-color:var(--primary)}
+
+        .legend{font-size:13px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+        .legend .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+        .dot.green{background:#22c55e}.dot.yellow{background:#f59e0b}.dot.red{background:#ef4444}.dot.black{background:#1f2937;border:1px solid #555}
+
+        /* Popup Buttons einheitlich */
+        .leaflet-popup-content .btn{padding:8px 12px;border-radius:10px;font-size:14px}
+        .leaflet-popup-content a.btn + a.btn{margin-left:8px}
+
+        #map{height:70vh;border:1px solid var(--border);border-radius:var(--radius)}
+        /* Cluster-Bubbles */
+        .cluster-bubble{
+            width:38px;height:38px;border-radius:50%;
+            background:#3b82f6;color:#fff;display:flex;align-items:center;justify-content:center;
+            border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);font-weight:700;font-size:13px
+        }
+        .cluster-green{background:#22c55e}.cluster-yellow{background:#f59e0b;color:#111}.cluster-red{background:#ef4444}.cluster-black{background:#1f2937}
+    </style>
+
+    <div class="wrap">
+        <h1>Werkstatt-Finder</h1>
+        <div class="grid">
+            <div class="panel">
+                <label>Ort / PLZ</label>
+                <input id="q" class="input" placeholder="z. B. 69115 oder Heidelberg">
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+                    <div>
+                        <label>Radius (km)</label>
+                        <select id="radius" class="input">
+                            <option>5</option><option selected>10</option><option>15</option><option>25</option><option>50</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Status</label>
+                        <div class="flex">
+                            <label><input type="checkbox" name="status" value="green" checked> <span class="badge b-green">grün</span></label>
+                            <label><input type="checkbox" name="status" value="yellow" checked> <span class="badge b-yellow">gelb</span></label>
+                            <label><input type="checkbox" name="status" value="red" checked> <span class="badge b-red">rot</span></label>
+                            <label><input type="checkbox" name="status" value="black" checked> <span class="badge b-black">schwarz</span></label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="legend">
+                    <span><span class="dot green"></span>Grün = frei</span>
+                    <span><span class="dot black"></span>Schwarz = 0–3 Tage</span>
+                    <span><span class="dot yellow"></span>Gelb = 3–7 Tage</span>
+                    <span><span class="dot red"></span>Rot = &gt; 2 Wochen</span>
+                </div>
+
+                <div class="flex mt-2">
+                    <button id="btnGeo" class="btn" type="button">📍 In meiner Nähe</button>
+                    <button id="btnSearch" class="btn" type="button">🔎 Suchen</button>
+                </div>
+
+                <hr style="border:none;border-top:1px solid var(--border);margin:12px 0">
+                <div id="resultList" class="list"></div>
+            </div>
+
+            <div class="panel">
+                <div id="map"></div>
+            </div>
+        </div>
+    </div>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"/>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"/>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+    <script>
+        (function(){
+            const map = L.map('map').setView([49.41,8.69], 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20}).addTo(map);
+
+            function colorFor(s){
+                s = String(s||'').toLowerCase();
+                return s==='green' ? '#22c55e' : s==='yellow' ? '#f59e0b' : s==='red' ? '#ef4444' : s==='black' ? '#1f2937' : '#3b82f6';
+            }
+            function clsFor(s){
+                s = String(s||'').toLowerCase();
+                return s==='green'?'cluster-green':s==='yellow'?'cluster-yellow':s==='red'?'cluster-red':s==='black'?'cluster-black':'';
+            }
+
+            const clusters = L.markerClusterGroup({
+                iconCreateFunction(cluster){
+                    const children = cluster.getAllChildMarkers();
+                    const counts = {green:0,yellow:0,red:0,black:0};
+                    children.forEach(m=>{
+                        const st=(m.options.myStatus||'black').toLowerCase();
+                        if(counts[st]!==undefined) counts[st]++;
+                    });
+                    let winner='black',max=-1;
+                    Object.entries(counts).forEach(([k,v])=>{ if(v>max){max=v;winner=k;} });
+                    return L.divIcon({html:`<div class="cluster-bubble ${clsFor(winner)}">${cluster.getChildCount()}</div>`,className:'cluster-wrap',iconSize:[38,38]});
+                }
+            });
+            map.addLayer(clusters);
+
+            async function geocode(q){
+                const r=await fetch(`/api/geocode?q=${encodeURIComponent(q)}`);
+                return r.ok ? r.json() : null;
+            }
+
+            async function searchAt(lat,lng){
+                const radius=document.getElementById('radius').value;
+                const chosen=[...document.querySelectorAll('input[name="status"]:checked')].map(i=>i.value).join(',');
+                const r=await fetch(`/api/workshops/near?lat=${lat}&lng=${lng}&radius=${radius}&status=${encodeURIComponent(chosen)}`);
+                const items=await r.json();
+                render(items); plot(items);
+            }
+
+            function render(items){
+                const list=document.getElementById('resultList'); list.innerHTML='';
+                if(!items.length){ list.innerHTML='<div class="item">Keine Treffer im Radius.</div>'; return; }
+                for(const w of items){
+                    const el=document.createElement('div'); el.className='item';
+                    el.innerHTML = `
+        <div class="flex" style="justify-content:space-between;gap:10px">
+          <div>
+            <div style="font-weight:600">${w.name}</div>
+            <div style="color:var(--muted)">${w.address?.zip??''} ${w.address?.city??''}${w.address?.street ? ' – '+w.address.street : ''}</div>
+            <div style="margin-top:4px;display:flex;gap:8px;align-items:center">
+              <span class="status-pill ${'status-'+(w.status||'black').toLowerCase()}"></span>
+              <span style="color:var(--muted)">~ ${w.distance_km} km</span>
+            </div>
+          </div>
+          <div style="white-space:nowrap" class="flex">
+            <a class="btn small" href="/w/${w.id}">Details</a>
+            <a class="btn small" href="/contact/start/${w.id}">Anfrage</a>
+          </div>
+        </div>`;
+                    el.addEventListener('mouseenter', ()=>{ if(w.coords) map.setView([w.coords.lat,w.coords.lng],14); });
+                    list.appendChild(el);
+                }
+            }
+
+
+            function plot(items){
+                clusters.clearLayers();
+                const b=L.latLngBounds(); let any=false;
+                for(const w of items){
+                    if(!w.coords) continue; any=true;
+                    const icon=L.divIcon({
+                        className:'marker-dot',
+                        html:`<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${colorFor(w.status)};border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)"></span>`,
+                        iconSize:[14,14],iconAnchor:[7,7],popupAnchor:[0,-7]
+                    });
+                    const m=L.marker([w.coords.lat,w.coords.lng],{icon,myStatus:(w.status||'black')});
+                    m.bindPopup(`<strong>${w.name}</strong><br/>${w.address?.street??''}<br/>${w.address?.zip??''} ${w.address?.city??''}
+        <div style="margin-top:8px">
+          <a class="btn small" href="/w/${w.id}">Details</a>
+          <a class="btn small" href="/contact/start/${w.id}">Kontakt</a>
+        </div>`);
+                    clusters.addLayer(m);
+                    b.extend(m.getLatLng());
+                }
+                if(any) map.fitBounds(b.pad(0.2));
+            }
+
+            document.getElementById('btnGeo').onclick=()=>navigator.geolocation?.getCurrentPosition(p=>searchAt(p.coords.latitude,p.coords.longitude),()=>alert('Position konnte nicht bestimmt werden'))||alert('Kein Geolocation-Support');
+            document.getElementById('btnSearch').onclick=async ()=>{
+                const q=document.getElementById('q').value.trim(); if(!q) return alert('Bitte Ort oder PLZ eingeben.');
+                const g=await geocode(q); if(!g) return alert('Ort/PLZ nicht gefunden.');
+                searchAt(g.lat,g.lng);
+            };
+
+            // Initial (HD)
+            searchAt(49.41,8.69);
+        })();
+    </script>
+{% endblock %}

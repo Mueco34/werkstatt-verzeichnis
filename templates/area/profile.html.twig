@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mein Bereich – Profil{% endblock %}
+{% block body %}
+    {% include 'area/_nav.html.twig' %}
+
+    <h1>Profil bearbeiten</h1>
+
+    {{ form_start(form) }}
+    {{ form_row(form.name) }}
+    <div style="display:grid;grid-template-columns:1fr 130px 1fr;gap:8px">
+        {{ form_row(form.street) }}
+        {{ form_row(form.zip) }}
+        {{ form_row(form.city) }}
+    </div>
+
+    <h3>Kontakt</h3>
+    {{ form_row(form.contactEmail) }}
+    {{ form_row(form.contactPhoneInternal) }}
+
+    <h3>Leistungen</h3>
+    {{ form_row(form.services) }}
+
+    <h3>Öffnungszeiten & Hinweise</h3>
+    {{ form_row(form.openingHours) }}
+    {{ form_row(form.hasNightDropoff) }}
+    {{ form_row(form.nightDropoffLocation) }}
+    {{ form_row(form.afterHoursParkingHint) }}
+
+    <button class="btn">Speichern</button>
+    {{ form_end(form) }}
+
+    <style>.btn{padding:6px 10px;border:1px solid #666;border-radius:6px;background:#222;color:#eee}</style>
+{% endblock %}

@@ -1,0 +1,235 @@
+{% extends 'base.html.twig' %}
+{% block title %}Werkstatt-Finder – Werkstatt-VZ{% endblock %}
+
+{% block body %}
+    <style>
+        :root{
+            --bg:#0c1018;
+            --panel:#151821;
+            --panel-border:#202636;
+            --input:#0f1320;
+            --text:#E6E7EB;
+            --muted:#9aa4b2;
+            --primary:#2563eb;
+            --green:#22c55e;   /* frei */
+            --yellow:#f59e0b;  /* 3–7 Tage */
+            --red:#ef4444;     /* > 2 Wochen */
+            --black:#374151;   /* 0–3 Tage (bewusst grauer Ton für Kontrast) */
+        }
+        body{ background:var(--bg); color:var(--text); }
+        .wrap { max-width:1200px; margin:0 auto; padding:24px 16px; }
+        .grid { display:grid; grid-template-columns:360px 1fr; gap:16px; }
+        .card { background:var(--panel); border:1px solid var(--panel-border); border-radius:14px; padding:16px; }
+        .input, select { width:100%; background:var(--input); color:var(--text); border:1px solid #2b3245; border-radius:10px; padding:10px 12px; }
+        .btn { background:var(--primary); color:#fff; border:none; border-radius:10px; padding:10px 14px; cursor:pointer; text-decoration:none; transition:filter .15s ease, opacity .15s ease }
+        .btn:hover{ filter:brightness(1.05); }
+        .btn.secondary{ background:#1f2937; }
+        .list { display:flex; flex-direction:column; gap:10px; max-height:70vh; overflow:auto; }
+        .item { background:var(--input); border:1px solid #2b3245; border-radius:10px; padding:12px; }
+        .muted{ color:var(--muted); }
+
+        /* Minimalistische Status-Dots (ohne Text) */
+        .dot{ display:inline-block; width:10px; height:10px; border-radius:999px; box-shadow:0 0 0 1px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.08); vertical-align:middle }
+        .d-green{ background:var(--green); }
+        .d-yellow{ background:var(--yellow); }
+        .d-red{ background:var(--red); }
+        .d-black{ background:var(--black); }
+
+        /* Filter-Leiste: Checkbox + Dot, ohne Textbeschriftung, aber mit Tooltip/ARIA */
+        .status-filter{ display:flex; gap:10px; flex-wrap:wrap; align-items:center }
+        .status-pill{
+            display:inline-flex; align-items:center; gap:6px; padding:6px 8px;
+            background:#0e1423; border:1px solid #1f2535; border-radius:999px; cursor:pointer;
+            transition:border-color .15s ease, background .15s ease;
+        }
+        .status-pill:hover{ border-color:#2a3347; background:#0e1428; }
+        .status-pill input{ appearance:none; width:14px; height:14px; border-radius:4px; border:1px solid #3a4256; margin:0; display:inline-block; background:#0d1220; position:relative }
+        .status-pill input:checked::after{ content:""; position:absolute; inset:2px; background:#3b82f6; border-radius:2px; }
+        .status-pill .dot{ width:12px; height:12px; }
+
+        /* subtile Legende oben (optional, nur Dots) */
+        .legend{ display:flex; gap:10px; align-items:center; }
+        .legend .entry{ display:inline-flex; align-items:center; gap:6px; padding:6px 8px; background:#0e1420; border:1px solid #1c2232; border-radius:999px; }
+
+        #map { height:70vh; border:1px solid var(--panel-border); border-radius:12px; }
+        h1{ font-size:24px; margin:0 0 12px; }
+        .hero{ margin-bottom:8px; }
+        @media (max-width: 980px){ .grid{ grid-template-columns:1fr; } }
+    </style>
+
+    <div class="wrap">
+        <div class="hero">
+            <h1>Werkstatt-Finder</h1>
+            <div class="muted">Finde schnell eine passende Werkstatt in deiner Nähe.</div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <label for="q">Ort / PLZ</label>
+                <input class="input" id="q" placeholder="z.B. 69115 oder Heidelberg" aria-label="Ort oder Postleitzahl eingeben">
+                <div style="display:grid;grid-template-columns:1fr 1fr; gap:10px; margin-top:10px">
+                    <div>
+                        <label for="radius">Radius (km)</label>
+                        <select id="radius" class="input" aria-label="Suchradius auswählen">
+                            <option>5</option><option selected>10</option><option>15</option><option>25</option><option>50</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Status</label>
+                        <div class="status-filter" role="group" aria-label="Status filtern">
+                            <label class="status-pill" title="Frei (Grün: sofort)">
+                                <input type="checkbox" name="status" value="green" checked aria-label="Status frei">
+                                <span class="dot d-green" aria-hidden="true"></span>
+                            </label>
+                            <label class="status-pill" title="0–3 Tage (Schwarz)">
+                                <input type="checkbox" name="status" value="black" checked aria-label="Status 0 bis 3 Tage">
+                                <span class="dot d-black" aria-hidden="true"></span>
+                            </label>
+                            <label class="status-pill" title="3–7 Tage (Gelb)">
+                                <input type="checkbox" name="status" value="yellow" checked aria-label="Status 3 bis 7 Tage">
+                                <span class="dot d-yellow" aria-hidden="true"></span>
+                            </label>
+                            <label class="status-pill" title="> 2 Wochen (Rot)">
+                                <input type="checkbox" name="status" value="red" checked aria-label="Status mehr als 2 Wochen">
+                                <span class="dot d-red" aria-hidden="true"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px; margin-top:12px">
+                    <button id="btnGeo" class="btn" type="button">📍 In meiner Nähe</button>
+                    <button id="btnSearch" class="btn secondary" type="button">🔎 Suchen</button>
+                </div>
+
+                <hr style="border:none;border-top:1px solid var(--panel-border); margin:12px 0">
+
+                <div class="legend" aria-hidden="true">
+                    <span class="entry"><span class="dot d-green"></span></span>
+                    <span class="entry"><span class="dot d-black"></span></span>
+                    <span class="entry"><span class="dot d-yellow"></span></span>
+                    <span class="entry"><span class="dot d-red"></span></span>
+                    <span class="muted" style="margin-left:4px">Farben zeigen die Verfügbarkeit</span>
+                </div>
+
+                <div class="list" id="resultList"></div>
+            </div>
+
+            <div class="card"><div id="map" role="img" aria-label="Karte mit Werkstätten"></div></div>
+        </div>
+    </div>
+
+    {# Leaflet + Cluster Plugin #}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+    <script>
+        (function(){
+            const map = L.map('map').setView([49.41,8.69], 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:20}).addTo(map);
+
+            // MarkerCluster Gruppe
+            const markers = L.markerClusterGroup();
+            map.addLayer(markers);
+
+            // Mapping der Farben (angepasst: "black" ist gut sichtbar als dunkles Grau)
+            function colorFor(s){
+                s=String(s||'').toLowerCase();
+                return s==='green'?'#94b05c'
+                     : s==='yellow'?'#f59e0b'
+                     : s==='red'?'#ef4444'
+                     : s==='black'?'#374151'
+                     : '#3b82f6';
+            }
+            function dotClass(s){
+                s=String(s||'').toLowerCase();
+                return s==='green'?'d-green'
+                     : s==='yellow'?'d-yellow'
+                     : s==='red'?'d-red'
+                     : 'd-black';
+            }
+
+            async function geocode(q){
+                const r=await fetch(`/api/geocode?q=${encodeURIComponent(q)}`); return r.ok? r.json(): null;
+            }
+
+            async function searchAt(lat,lng){
+                const radius=document.getElementById('radius').value;
+                const chosen=[...document.querySelectorAll('input[name="status"]:checked')].map(i=>i.value).join(',');
+                const r=await fetch(`/api/workshops/near?lat=${lat}&lng=${lng}&radius=${radius}&status=${encodeURIComponent(chosen)}`);
+                const items=await r.json();
+                render(items); plot(items);
+            }
+
+            function render(items){
+                const list=document.getElementById('resultList'); list.innerHTML='';
+                if(!items.length){ list.innerHTML='<div class="item">Keine Treffer im Radius.</div>'; return; }
+                for(const w of items){
+                    const el=document.createElement('div'); el.className='item';
+                    const statusTitle = (s=>{
+                        s=(s||'').toLowerCase();
+                        if(s==='green') return 'Frei (sofort)';
+                        if(s==='black') return '0–3 Tage';
+                        if(s==='yellow') return '3–7 Tage';
+                        if(s==='red') return '> 2 Wochen';
+                        return 'Status';
+                    })(w.status);
+                    el.innerHTML = `
+        <div style="display:flex; justify-content:space-between; gap:8px; align-items:center">
+          <div>
+            <div style="font-weight:600">${w.name}</div>
+            <div class="muted">${w.address?.zip??''} ${w.address?.city??''} ${w.address?.street?('– '+w.address.street):''}</div>
+            <div style="margin-top:6px; display:flex; align-items:center; gap:10px">
+              <span class="dot ${dotClass(w.status)}" title="${statusTitle}" aria-label="${statusTitle}"></span>
+              <span class="muted">~ ${w.distance_km} km</span>
+            </div>
+          </div>
+          <div style="white-space:nowrap; display:flex; gap:6px">
+            <a class="btn" href="/w/${w.id}">Details</a>
+            <a class="btn secondary" href="/contact/start/${w.id}">Anfrage</a>
+          </div>
+        </div>`;
+                    el.addEventListener('mouseenter', ()=>{ if(w.coords) map.setView([w.coords.lat,w.coords.lng],14); });
+                    list.appendChild(el);
+                }
+            }
+
+            function plot(items){
+                markers.clearLayers();
+                const b=L.latLngBounds(); let have=false;
+                for(const w of items){
+                    if(!w.coords) continue; have=true;
+                    const icon=L.divIcon({
+                        className:'marker-dot',
+                        html:`<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${colorFor(w.status)};border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);"></span>`,
+                        iconSize:[14,14], iconAnchor:[7,7], popupAnchor:[0,-7]
+                    });
+                    const m=L.marker([w.coords.lat,w.coords.lng],{icon});
+                    m.bindPopup(
+                        `<strong>${w.name}</strong><br/>${w.address?.street??''}<br/>${w.address?.zip??''} ${w.address?.city??''}`+
+                        `<div style="margin-top:8px"><a class="btn" href="/w/${w.id}">Details</a> <a class="btn secondary" href="/contact/start/${w.id}">Kontakt</a></div>`
+                    );
+                    markers.addLayer(m);
+                    b.extend(m.getLatLng());
+                }
+                if(have) map.fitBounds(b.pad(0.2));
+            }
+
+            document.getElementById('btnGeo').onclick=()=>navigator.geolocation?.getCurrentPosition(
+                p=>searchAt(p.coords.latitude,p.coords.longitude),
+                ()=>alert('Position konnte nicht bestimmt werden')
+            )||alert('Kein Geolocation-Support');
+
+            document.getElementById('btnSearch').onclick=async ()=>{
+                const q=document.getElementById('q').value.trim(); if(!q) return alert('Bitte Ort oder PLZ eingeben.');
+                const g=await geocode(q); if(!g) return alert('Ort/PLZ nicht gefunden.');
+                searchAt(g.lat,g.lng);
+            };
+
+            // Initiales Suchen in Standard-Region
+            searchAt(49.41,8.69);
+        })();
+    </script>
+{% endblock %}

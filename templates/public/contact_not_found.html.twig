@@ -1,0 +1,7 @@
+{% extends 'base.html.twig' %}
+{% block title %}Werkstatt nicht gefunden{% endblock %}
+{% block body %}
+    <h1>Werkstatt nicht gefunden</h1>
+    <p>Die angeforderte Werkstatt existiert nicht oder ist nicht veröffentlicht.</p>
+    <p><a href="{{ path('public_map') }}">« Zur Karte</a></p>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <nav style="padding:10px;border-bottom:1px solid #eee">
+        <a href="{{ path('app_home') }}">Home</a> |
+        <a href="{{ path('public_workshop_show', {slug: w.slug}) }}">Zurück zu {{ w.name }}</a>
+    </nav>
+
+    <h1>{{ w.name }} kontaktieren</h1>
+
+    {{ form_start(form) }}
+    {{ form_row(form.name) }}
+    {{ form_row(form.email) }}
+    {{ form_row(form.message) }}
+    {{ form_row(form.attachment) }}
+    <button type="submit">Senden</button>
+    {{ form_end(form) }}
+{% endblock %}

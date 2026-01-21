@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <h1>Vielen Dank!</h1>
+
+    {% if w %}
+        <p>Deine Nachricht an <strong>{{ w.name }}</strong> wurde versendet. Eine Kopie ging an deine E-Mail-Adresse.</p>
+        <div style="margin-top:12px">
+            <a href="{{ path('public_map') }}" class="btn">Zur Karte</a>
+            {# WICHTIG: Route erwartet id #}
+            <a href="{{ path('public_workshop_show', { id: w.id }) }}" class="btn" style="margin-left:8px">
+                Werkstatt ansehen
+            </a>
+        </div>
+    {% else %}
+        <p>Danke für deine Nachricht.</p>
+        <div style="margin-top:12px">
+            <a href="{{ path('public_map') }}" class="btn">Zur Karte</a>
+        </div>
+    {% endif %}
+{% endblock %}

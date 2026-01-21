@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mein Bereich – Profil bearbeiten{% endblock %}
+
+{% block page_tools %}
+    <a class="btn small secondary back-link" href="{{ path('account_dashboard') }}">Zurück</a>
+{% endblock %}
+
+{% block body %}
+    <h1>Profil bearbeiten</h1>
+
+    {{ form_start(form) }}
+    <div class="grid grid-2">
+        <section class="card">
+            <h3 style="margin-top:0">Stammdaten</h3>
+            <div class="row row-2">
+                {{ form_row(form.name) }}
+                {{ form_row(form.street) }}
+                {{ form_row(form.zip) }}
+                {{ form_row(form.city) }}
+            </div>
+        </section>
+
+        <section class="card">
+            <h3 style="margin-top:0">Kontakt</h3>
+            <div class="row row-2">
+                {{ form_row(form.contactEmail) }}
+                {{ form_row(form.contactPhoneInternal) }}
+            </div>
+        </section>
+
+        <section class="card">
+            <h3 style="margin-top:0">Leistungen</h3>
+            {{ form_row(form.services) }}
+        </section>
+
+        <section class="card">
+            <h3 style="margin-top:0">Öffnungszeiten & Hinweise</h3>
+            {{ form_row(form.openingHours) }}
+            <div class="row row-2">
+                {{ form_row(form.hasNightDropoff) }}
+                {{ form_row(form.nightDropoffLocation) }}
+            </div>
+            {{ form_row(form.afterHoursParkingHint) }}
+        </section>
+    </div>
+
+    <div class="mt-2">
+        <button class="btn">Speichern</button>
+    </div>
+    {{ form_end(form) }}
+{% endblock %}

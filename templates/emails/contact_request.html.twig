@@ -1,0 +1,52 @@
+{# HTML-Mail an die Werkstatt + BCC an Absender:in #}
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <title>Kontaktanfrage – {{ w.name }}</title>
+</head>
+<body style="font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.45;color:#222">
+<div style="max-width:640px;margin:0 auto;border:1px solid #eee;border-radius:10px;overflow:hidden">
+    <div style="background:#111;padding:14px 18px;color:#fff">
+        <strong>Werkstatt-VZ</strong> – Kontaktanfrage
+    </div>
+
+    <div style="padding:18px">
+        <p>Hallo {{ w.name }},</p>
+
+        <p>es ist eine neue Kontaktanfrage eingegangen:</p>
+
+        <table style="border-collapse:collapse;width:100%;margin:12px 0">
+            <tr>
+                <td style="padding:6px 0;width:160px;color:#666">Werkstatt</td>
+                <td style="padding:6px 0">
+                    {{ w.name }} – {{ w.zip }} {{ w.city }}{% if w.street %}, {{ w.street }}{% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td style="padding:6px 0;color:#666">Absender</td>
+                <td style="padding:6px 0">
+                    {{ payload.name }} &lt;{{ payload.email }}&gt;
+                </td>
+            </tr>
+            <tr>
+                <td style="padding:6px 0;color:#666;vertical-align:top">Nachricht</td>
+                <td style="padding:6px 0;white-space:pre-wrap">{{ payload.message }}</td>
+            </tr>
+            <tr>
+                <td style="padding:6px 0;color:#666">IP</td>
+                <td style="padding:6px 0">{{ ip }}</td>
+            </tr>
+        </table>
+
+        <p>Hinweis: Falls Anhänge mitgesendet wurden, befinden sich diese an dieser E-Mail.</p>
+
+        <hr style="border:none;border-top:1px solid #eee;margin:18px 0">
+
+        <p style="font-size:13px;color:#666">
+            Diese Nachricht wurde automatisch über das Portal <strong>Werkstatt-VZ</strong> erstellt.
+        </p>
+    </div>
+</div>
+</body>
+</html>

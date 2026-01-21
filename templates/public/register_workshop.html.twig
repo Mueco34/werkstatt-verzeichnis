@@ -1,0 +1,27 @@
+{# templates/public/register_workshop.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Werkstatt eintragen{% endblock %}
+
+{% block body %}
+    <h1>Werkstatt eintragen</h1>
+
+    {# Flash-Messages #}
+    {% for label, messages in app.flashes %}
+        {% for m in messages %}
+            <div style="padding:8px;border:1px solid #ddd;margin:8px 0;background:#f8fff8">
+                {{ m }}
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    {{ form_start(form) }}
+    {{ form_widget(form) }}
+    <button type="submit">Absenden</button>
+    {{ form_end(form) }}
+
+    <p style="margin-top:10px">
+        {# <- hier der Fix: keine nicht-existierende Route mehr #}
+        <a href="/">Zurück zur Startseite</a>
+    </p>
+{% endblock %}

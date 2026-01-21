@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+{% block title %}Services verwalten – Admin{% endblock %}
+
+{% block body %}
+    <div class="flex" style="margin-bottom:14px">
+        <h1 style="margin:0">Services verwalten</h1>
+        <a class="btn right" href="{{ path('admin_services_new') }}">➕ Neuer Service</a>
+        <a class="btn secondary" href="{{ path('admin_workshops_index') }}">← Zurück zu Werkstätten</a>
+    </div>
+
+    <div class="card mt-2" style="max-width:640px">
+        <table class="table">
+            <thead>
+            <tr><th>ID</th><th>Name</th><th>Aktionen</th></tr>
+            </thead>
+            <tbody>
+            {% for s in items %}
+                <tr>
+                    <td style="width:80px">{{ s.id }}</td>
+                    <td>{{ s.name }}</td>
+                    <td class="flex">
+                        <a class="btn small secondary" href="{{ path('admin_services_edit',{id:s.id}) }}">Bearbeiten</a>
+                        <form action="{{ path('admin_services_delete',{id:s.id}) }}" method="post" onsubmit="return confirm('Wirklich löschen?')">
+                            <input type="hidden" name="_token" value="{{ csrf_token('del' ~ s.id) }}">
+                            <button class="btn small danger">Löschen</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3">Keine Einträge</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

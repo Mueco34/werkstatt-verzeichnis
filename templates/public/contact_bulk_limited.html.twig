@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+{% block title %}Zu viele Anfragen | Werkstatt-VZ{% endblock %}
+{% block body %}
+    <div style="max-width:720px;margin:20px auto;background:#151821;border:1px solid #202636;border-radius:12px;padding:16px">
+        <h2>Zu viele Anfragen</h2>
+        <p>Bitte kurz warten, bevor Sie weitere Nachrichten senden.</p>
+        {% if retryAfter %}
+            <p>Nächster Versuch möglich ab: <strong>{{ retryAfter|date('d.m.Y H:i:s') }}</strong></p>
+        {% endif %}
+        <p><a class="btn" href="{{ path('public_contact_bulk_start') }}">Zurück</a></p>
+    </div>
+{% endblock %}

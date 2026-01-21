@@ -1,0 +1,17 @@
+<h2>Kontaktanfrage (Multi-Send)</h2>
+
+<p><strong>Werkstatt:</strong> {{ w.name }} (ID {{ w.id }})</p>
+<p><strong>Adresse:</strong> {{ w.zip }} {{ w.city }}{% if w.street %}, {{ w.street }}{% endif %}</p>
+<p><strong>Entfernung:</strong> ~ {{ distance }} km</p>
+
+<hr>
+
+<p><strong>Von:</strong> {{ fromName }} &lt;{{ fromEmail }}&gt;</p>
+<p><strong>Nachricht:</strong></p>
+<pre style="white-space:pre-wrap">{{ message }}</pre>
+
+<hr>
+
+<p><strong>Suche:</strong>
+    {{ origin.q }} — Radius: {{ origin.radius }} km — Status: {{ origin.statuses|join(', ') }}
+</p>

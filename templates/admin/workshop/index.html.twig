@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+{% block title %}Werkstätten verwalten – Admin{% endblock %}
+
+{% block body %}
+    <div class="flex" style="margin-bottom:14px">
+        <h1 style="margin:0">Werkstätten verwalten</h1>
+        <a class="btn right" href="{{ path('app_register') }}">➕ Werkstatt registrieren</a>
+        <a class="btn secondary" href="{{ path('admin_services_index') }}">⚙ Services</a>
+    </div>
+
+    {% set statusLabels={'green':'grün','yellow':'gelb','red':'rot','black':'schwarz'} %}
+
+    <div class="card mt-2">
+        <table class="table">
+            <thead>
+            <tr><th>ID</th><th>Name</th><th>Ort</th><th>Status</th><th>Veröffentlicht?</th><th>Freigabe</th><th>Aktionen</th></tr>
+            </thead>
+            <tbody>
+            {% for w in items %}
+                <tr>
+                    <td>{{ w.id }}</td>
+                    <td>{{ w.name }}</td>
+                    <td>{{ w.zip }} {{ w.city }}</td>
+                    <td>
+                        <span class="badge {{ {'green':'b-green','yellow':'b-yellow','red':'b-red','black':'b-black'}[w.status]|default('b-black') }}">
+                            {{ statusLabels[w.status]|default(w.status) }}
+                        </span>
+                    </td>
+                    <td>{{ w.isPublished ? 'ja' : 'nein' }}</td>
+                    <td>{{ w.approvedAt ? w.approvedAt|date('d.m.Y H:i') : 'nicht freigegeben' }}</td>
+                    <td class="flex">
+                        <a class="btn small secondary" href="{{ path('admin_workshops_edit',{id:w.id}) }}">Bearbeiten</a>
+                        <form action="{{ path('admin_workshops_toggle_publish',{id:w.id}) }}" method="post">
+                            <input type="hidden" name="_token" value="{{ csrf_token('pub' ~ w.id) }}">
+                            <button class="btn small {{ w.isPublished ? 'secondary' : ''}}">{{ w.isPublished?'Verstecken':'Veröffentlichen' }}</button>
+                        </form>
+                        <form action="{{ path('admin_workshops_approve', { id: w.id }) }}" method="post">
+                            <input type="hidden" name="_token" value="{{ csrf_token('approve' ~ w.id) }}">
+                            <button class="btn small">Freigeben</button>
+                        </form>
+                        <form action="{{ path('admin_workshops_delete',{id:w.id}) }}" method="post" onsubmit="return confirm('Wirklich löschen?')">
+                            <input type="hidden" name="_token" value="{{ csrf_token('del' ~ w.id) }}">
+                            <button class="btn small danger">Löschen</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7">Keine Einträge</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

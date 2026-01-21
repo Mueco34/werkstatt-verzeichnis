@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+{% block title %}Login – Werkstatt-VZ{% endblock %}
+
+{% block body %}
+    <div class="grid">
+        <section class="card" style="max-width:520px;margin:0 auto">
+            <h2 style="margin-top:0;text-align:center;">Login</h2>
+
+            {# Flash-Meldungen (z. B. „erst Admin-Freigabe“, „falsche Daten“) #}
+            {% for type, msgs in app.flashes %}
+                {% for m in msgs %}
+                    <div style="margin:8px 0;padding:10px;border-radius:8px;background:#2b3245;color:#fff">{{ m }}</div>
+                {% endfor %}
+            {% endfor %}
+
+            <form method="post">
+                <label>E-Mail</label>
+                <input class="input" type="email" name="email"
+                       value="{{ last_username|default('') }}" autocomplete="email" required>
+
+                <label class="mt-1">Passwort</label>
+                <input class="input" type="password" name="password"
+                       autocomplete="current-password" required>
+
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                <div class="flex mt-2" style="justify-content:space-between;align-items:center;">
+                    <a class="btn secondary" href="{{ path('app_forgot_password') }}">Passwort vergessen?</a>
+                    <button class="btn">Einloggen</button>
+                </div>
+            </form>
+        </section>
+    </div>
+{% endblock %}

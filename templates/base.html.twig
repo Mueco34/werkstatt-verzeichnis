@@ -1,0 +1,170 @@
+{# templates/base.html.twig #}
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{% block title %}Werkstatt-VZ{% endblock %}</title>
+    <meta name="theme-color" content="#0f1115">
+    <style>
+        /* ─────────── Tokens ─────────── */
+        :root{
+            color-scheme:dark;
+            --bg:#0f1115;
+            --panel:#141824;
+            --panel-2:#0f1320;
+            --text:#e7e9ee;
+            --muted:#a7afbf;
+            --border:#20263a;
+            --primary:#2563eb;
+            --primary-700:#1e4ed8;
+            --success:#16a34a;
+            --warn:#eab308;
+            --danger:#ef4444;
+            --shadow:0 10px 30px rgba(0,0,0,.35);
+            --radius:14px;
+        }
+
+        /* ─────────── Base ─────────── */
+        html,body{height:100%}
+        body{
+            margin:0; background:var(--bg); color:var(--text);
+            font:400 16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+        }
+        a{color:#9ec1ff; text-decoration:none}
+        a:hover{text-decoration:underline}
+
+        .container{max-width:1200px; margin:0 auto; padding:18px}
+        .grid{display:grid; gap:16px}
+        @media(min-width:1024px){ .grid-2{grid-template-columns:1fr 1fr} .grid-3{grid-template-columns:repeat(3,1fr)} }
+
+        .card{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow)}
+
+        /* ─────────── Navbar ─────────── */
+        .navbar{
+            position:sticky; top:0; z-index:50; backdrop-filter:saturate(150%) blur(6px);
+            background:linear-gradient(180deg, rgba(20,24,36,.85), rgba(20,24,36,.65));
+            border-bottom:1px solid var(--border);
+        }
+        .nav-wrap{display:flex; align-items:center; gap:14px; padding:12px 18px; max-width:1200px; margin:0 auto}
+        .brand{font-weight:700; letter-spacing:.3px}
+        .spacer{flex:1}
+        .pill{display:inline-block; padding:6px 12px; border:1px solid var(--border); border-radius:999px; background:var(--panel-2); color:var(--text); font-size:14px}
+        .pill:hover{background:var(--primary); color:#fff; border-color:var(--primary)}
+
+        footer{border-top:1px solid var(--border); color:var(--muted); padding:24px 0; margin-top:40px}
+
+        /* ─────────── Buttons / Inputs ─────────── */
+        .btn{display:inline-flex; align-items:center; gap:6px; border:0; cursor:pointer;
+            background:var(--primary); color:#fff; padding:10px 14px; border-radius:12px; font-size:15px; text-decoration:none; font-weight:500}
+        .btn:hover{background:var(--primary-700)}
+        .btn.secondary{background:transparent; color:var(--text); border:1px solid var(--border)}
+        .btn.danger{background:var(--danger)}
+        .btn.warn{background:var(--warn); color:#111}
+        .btn.small{padding:6px 10px; border-radius:10px; font-size:13px}
+
+        .input, select, textarea{
+            width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border);
+            background:var(--panel-2); color:var(--text); font-size:15px; box-sizing:border-box
+        }
+        label{font-size:14px; color:var(--muted); display:block; margin:10px 0 6px}
+        .row{display:grid; gap:12px}
+        @media(min-width:720px){ .row-2{grid-template-columns:1fr 1fr} .row-3{grid-template-columns:repeat(3,1fr)} }
+
+        /* ─────────── Table & Badges ─────────── */
+        table.table{width:100%; border-collapse:collapse}
+        .table th,.table td{padding:10px 12px; border-bottom:1px solid var(--border); text-align:left}
+        .table th{color:#c7cede; background:rgba(255,255,255,.02)}
+        .badge{display:inline-block; padding:2px 10px; border-radius:999px; color:#fff; font-size:12px}
+        .b-green{background:#22c55e}.b-yellow{background:#f59e0b}.b-red{background:#ef4444}.b-black{background:#1f2937; border:1px solid #555}
+
+        /* ─────────── Flash ─────────── */
+        .flash{border:1px solid var(--border); border-left-width:4px; border-radius:12px; padding:10px 14px; margin:8px 0}
+        .flash.success{border-left-color:var(--success); background:rgba(22,163,74,.08)}
+        .flash.warn{border-left-color:var(--warn); background:rgba(234,179,8,.08)}
+        .flash.danger{border-left-color:var(--danger); background:rgba(239,68,68,.08)}
+
+        /* utilities */
+        .mt-1{margin-top:8px}.mt-2{margin-top:16px}.mt-3{margin-top:24px}
+        .flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+        .right{margin-left:auto}
+
+        /* Einheitlicher „Zurück“-Button */
+        .back-link { display:inline-flex; align-items:center; gap:8px; }
+        .back-link::before { content:"←"; font-weight:600; }
+
+        /* Status-Pillen (mittig & gleich breit) */
+        .status-pill{
+            display:inline-flex; align-items:center; justify-content:center;
+            min-width:120px; height:32px; padding:0 12px; border-radius:999px;
+            font-weight:600; letter-spacing:.2px; color:#fff;
+        }
+        .status-green  { background:#22c55e; }
+        .status-yellow { background:#f59e0b; color:#111; }
+        .status-red    { background:#ef4444; }
+        .status-black  { background:#1f2937; } /* heller als Seitenhintergrund */
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body>
+
+<header class="navbar">
+    <div class="nav-wrap">
+        <a class="brand" href="{{ path('public_home') }}">Werkstatt-VZ</a>
+        {# <a class="pill" href="/api/workshops">API</a> #}
+
+        <span class="spacer"></span>
+
+        {% if not app.user %}
+            <a class="pill" href="{{ path('app_register') }}">Registrieren</a>
+            <a class="pill" href="{{ path('app_login') }}">Login</a>
+        {% else %}
+            <span class="pill">Eingeloggt: {{ app.user.email }}</span>
+            {% if is_granted('ROLE_ADMIN') %}<a class="pill" href="{{ path('app_dashboard') }}">Admin</a>{% endif %}
+            {% if is_granted('ROLE_WORKSHOP') %}<a class="pill" href="{{ path('account_dashboard') }}">Mein Bereich</a>{% endif %}
+            <a class="pill" href="{{ path('app_logout') }}">Logout</a>
+        {% endif %}
+    </div>
+</header>
+
+<main class="container">
+    {# Optionaler Toolbar-Bereich (z.B. Zurück-Button rechts oben auf der Seite) #}
+    <div class="flex" style="margin-bottom:8px">
+        <span class="spacer"></span>
+        {% block page_tools %}{% endblock %}
+    </div>
+
+    {# Flash-Messages mit Auto-Dismiss #}
+    <div id="flash-messages">
+        {% for m in app.flashes('success') %}<div class="flash success">{{ m }}</div>{% endfor %}
+        {% for m in app.flashes('warning') %}<div class="flash warn">{{ m }}</div>{% endfor %}
+        {% for m in app.flashes('danger')  %}<div class="flash danger">{{ m }}</div>{% endfor %}
+    </div>
+
+    {% block body %}{% endblock %}
+</main>
+
+<footer>
+    <div class="container flex">
+        <div>© {{ "now"|date("Y") }} Werkstatt-VZ</div>
+    </div>
+</footer>
+
+{# Auto-Dismiss Script: blendet Flash-Meldungen nach 3s aus #}
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const nodeList = document.querySelectorAll("#flash-messages .flash");
+        if (!nodeList.length) return;
+        setTimeout(() => {
+            nodeList.forEach(el => {
+                el.style.transition = "opacity .6s ease, transform .6s ease";
+                el.style.opacity = "0";
+                el.style.transform = "translateY(-4px)";
+                setTimeout(() => el.remove(), 650);
+            });
+        }, 3000);
+    });
+</script>
+
+</body>
+</html>

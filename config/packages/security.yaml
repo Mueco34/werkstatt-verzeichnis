@@ -1,0 +1,52 @@
+security:
+    password_hashers:
+        App\Entity\User:
+            algorithm: auto
+
+    providers:
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: email
+
+    firewalls:
+        dev:
+            pattern: ^/(?:_(profiler|wdt)|_error)
+            security: false
+
+        main:
+            lazy: true
+            provider: app_user_provider
+            user_checker: App\Security\UserChecker
+
+            form_login:
+                login_path: app_login
+                check_path: app_login
+                enable_csrf: true
+                username_parameter: email
+                password_parameter: password
+                success_handler: App\Security\LoginSuccessHandler   # <— NEU
+                # default_target_path: app_dashboard                 # <— ENTFERNT
+                default_target_path: app_login_redirect
+
+            logout:
+                path: app_logout
+                target: app_login
+
+    access_control:
+        # Public
+        - { path: ^/register,           roles: PUBLIC_ACCESS }
+        - { path: ^/verify,             roles: PUBLIC_ACCESS }
+        - { path: ^/register-workshop,  roles: PUBLIC_ACCESS }
+
+        # Geschützte Bereiche
+        - { path: ^/admin,        roles: ROLE_ADMIN }
+        - { path: ^/api/admin,    roles: ROLE_ADMIN }
+        - { path: ^/mein-bereich, roles: ROLE_WORKSHOP }
+
+        # API & Rest
+        - { path: ^/api, roles: PUBLIC_ACCESS }
+        - { path: ^/,    roles: PUBLIC_ACCESS }
+
+    role_hierarchy:
+        ROLE_ADMIN: [ROLE_USER]
